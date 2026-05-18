@@ -62,7 +62,7 @@ Peer::Peer(const RuntimeEnvironment* renv, const Identity& myIdentity, const Ide
 	}
 
 	uint8_t ktmp[ZT_SYMMETRIC_KEY_SIZE];
-	KBKDFHMACSHA384(_key, ZT_KBKDF_LABEL_FRAME_PAYLOAD_SM4, 0, 0, _framePayloadKey);
+	KBKDFHMACSHA384(_key, ZT_KBKDF_LABEL_FRAME_PAYLOAD_SALSA20, 0, 0, _framePayloadKey);
 	KBKDFHMACSHA384(_key, ZT_KBKDF_LABEL_AES_GMAC_SIV_K0, 0, 0, ktmp);
 	_aesKeys[0].init(ktmp);
 	KBKDFHMACSHA384(_key, ZT_KBKDF_LABEL_AES_GMAC_SIV_K1, 0, 0, ktmp);

@@ -6,7 +6,6 @@ CORE_OBJS=\
 	node/Capability.o \
 	node/CertificateOfMembership.o \
 	node/CertificateOfOwnership.o \
-	node/ChaCha20.o \
 	node/Identity.o \
 	node/IncomingPacket.o \
 	node/InetAddress.o \
@@ -23,7 +22,6 @@ CORE_OBJS=\
 	node/Poly1305.o \
 	node/Revocation.o \
 	node/Salsa20.o \
-	node/SM4.o \
 	node/SelfAwareness.o \
 	node/SHA512.o \
 	node/Switch.o \
@@ -40,4 +38,3 @@ ONE_OBJS=\
 	osdep/ManagedRoute.o \
 	osdep/Http.o \
 	service/OneService.o
-
