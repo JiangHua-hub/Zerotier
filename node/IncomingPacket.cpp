@@ -75,9 +75,13 @@ bool IncomingPacket::tryDecode(const RuntimeEnvironment* RR, void* tPtr, int32_t
 				return true;
 			}
 
-			_authenticated = true;
 			const Packet::Verb v = verb();
+			if (((v == Packet::VERB_FRAME) || (v == Packet::VERB_EXT_FRAME)) && (! cryptFramePayload(peer->framePayloadKey()))) {
+				RR->t->incomingPacketInvalid(tPtr, _path, packetId(), sourceAddress, hops(), v, "frame payload decrypt failed");
+				return true;
+			}
 
+			_authenticated = true;
 			bool r = true;
 			switch (v) {
 				// case Packet::VERB_NOP:
@@ -1548,3 +1552,5 @@ void IncomingPacket::_sendErrorNeedCredentials(const RuntimeEnvironment* RR, voi
 }
 
 }	// namespace ZeroTier
+
+

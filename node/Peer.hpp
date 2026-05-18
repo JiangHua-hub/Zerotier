@@ -48,6 +48,7 @@ class Peer {
 	~Peer()
 	{
 		Utils::burn(_key, sizeof(_key));
+		Utils::burn(_framePayloadKey, sizeof(_framePayloadKey));
 	}
 
 	/**
@@ -368,6 +369,11 @@ class Peer {
 		return _key;
 	}
 
+	inline const unsigned char* framePayloadKey() const
+	{
+		return _framePayloadKey;
+	}
+
 	/**
 	 * Set the currently known remote version of this peer's client
 	 *
@@ -675,6 +681,7 @@ class Peer {
 	};
 
 	uint8_t _key[ZT_SYMMETRIC_KEY_SIZE];
+	uint8_t _framePayloadKey[ZT_SYMMETRIC_KEY_SIZE];
 	AES _aesKeys[2];
 
 	const RuntimeEnvironment* RR;
@@ -743,3 +750,4 @@ template <> inline void swap(ZeroTier::SharedPtr<ZeroTier::Peer>& a, ZeroTier::S
 }	// namespace std
 
 #endif
+

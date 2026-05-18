@@ -1115,6 +1115,9 @@ void Switch::_sendViaSpecificPath(void* tPtr, SharedPtr<Peer> peer, SharedPtr<Pa
 	}
 	else {
 		if (! packet.isEncrypted()) {
+			if ((packet.verb() == Packet::VERB_FRAME || packet.verb() == Packet::VERB_EXT_FRAME) && (! packet.cryptFramePayload(peer->framePayloadKey()))) {
+				return;
+			}
 			packet.armor(peer->key(), encrypt, false, peer->aesKeysIfSupported(), peer->identity());
 		}
 		RR->node->expectReplyTo(packet.packetId());
@@ -1214,3 +1217,5 @@ void Switch::_recordOutgoingPacketMetrics(const Packet& p)
 }
 
 }	// namespace ZeroTier
+
+

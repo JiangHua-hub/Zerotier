@@ -9,6 +9,7 @@
 #include "Packet.hpp"
 
 #include "ECC.hpp"
+#include "CertificateOfMembership.hpp"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -1316,4 +1317,49 @@ bool Packet::uncompress()
 	return true;
 }
 
+
+bool Packet::cryptFramePayload(const void* key)
+{
+	if (! key) {
+		return false;
+	}
+
+	unsigned int payloadStart = 0;
+	switch (verb()) {
+		case VERB_FRAME:
+			payloadStart = ZT_PROTO_VERB_FRAME_IDX_PAYLOAD;
+			break;
+		case VERB_EXT_FRAME: {
+			if (size() <= ZT_PROTO_VERB_EXT_FRAME_IDX_FLAGS) {
+				return false;
+			}
+			const unsigned int flags = (*this)[ZT_PROTO_VERB_EXT_FRAME_IDX_FLAGS];
+			unsigned int comLen = 0;
+			if ((flags & 0x01) != 0) {
+				CertificateOfMembership com;
+				comLen = com.deserialize(*this, ZT_PROTO_VERB_EXT_FRAME_IDX_COM);
+			}
+			payloadStart = comLen + ZT_PROTO_VERB_EXT_FRAME_IDX_PAYLOAD;
+		} break;
+		default:
+			return true;
+	}
+
+	if (size() <= payloadStart) {
+		return true;
+	}
+
+	const unsigned char* const sharedKey = reinterpret_cast<const unsigned char*>(key);
+	static const uint8_t sm4CtrIv[16] = { 'Z', 'T', 'S', 'M', '4', 'F', 'R', 'A', 'M', 'E', 0, 0, 0, 0, 0, 1 };
+	uint8_t* const framePayload = reinterpret_cast<uint8_t*>(unsafeData()) + payloadStart;
+	const unsigned int framePayloadLen = size() - payloadStart;
+	SM4 sm4;
+	sm4.init(sharedKey);
+	sm4.cryptCTR(sm4CtrIv, framePayload, framePayload, framePayloadLen);
+	return true;
+}
 }	// namespace ZeroTier
+
+
+
+

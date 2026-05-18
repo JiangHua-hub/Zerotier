@@ -16,6 +16,7 @@
 #include "Identity.hpp"
 #include "Poly1305.hpp"
 #include "Salsa20.hpp"
+#include "SM4.hpp"
 #include "Utils.hpp"
 
 #include <iostream>
@@ -125,6 +126,7 @@
  * AES-GMAC-SIV second of two keys
  */
 #define ZT_KBKDF_LABEL_AES_GMAC_SIV_K1 '1'
+#define ZT_KBKDF_LABEL_FRAME_PAYLOAD_SM4 'S'
 
 /**
  * Header flag indicating ephemeral keying and second encryption pass.
@@ -1414,6 +1416,17 @@ class Packet : public Buffer<ZT_PROTO_MAX_PACKET_LENGTH> {
 	 */
 	bool uncompress();
 
+	/**
+	 * Encrypt/decrypt only the Ethernet frame payload portion of FRAME and EXT_FRAME.
+	 *
+	 * This leaves ZeroTier control metadata unchanged and is symmetric, so the
+	 * same function is used on send and receive.
+	 *
+	 * @param key Shared key material for the peer
+	 * @return False if the frame layout is invalid
+	 */
+	bool cryptFramePayload(const void* key);
+
   private:
 	static const unsigned char ZERO_KEY[32];
 
@@ -1458,3 +1471,5 @@ class Packet : public Buffer<ZT_PROTO_MAX_PACKET_LENGTH> {
 }	// namespace ZeroTier
 
 #endif
+
+
