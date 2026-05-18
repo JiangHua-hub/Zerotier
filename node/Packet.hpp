@@ -16,6 +16,7 @@
 #include "Identity.hpp"
 #include "Poly1305.hpp"
 #include "Salsa20.hpp"
+#include "ChaCha20.hpp"
 #include "Utils.hpp"
 
 #include <iostream>
@@ -125,7 +126,7 @@
  * AES-GMAC-SIV second of two keys
  */
 #define ZT_KBKDF_LABEL_AES_GMAC_SIV_K1 '1'
-#define ZT_KBKDF_LABEL_FRAME_PAYLOAD_SALSA20 'F'
+#define ZT_KBKDF_LABEL_FRAME_PAYLOAD_CHACHA20 'C'
 
 /**
  * Header flag indicating ephemeral keying and second encryption pass.

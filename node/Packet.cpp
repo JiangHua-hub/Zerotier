@@ -1350,11 +1350,11 @@ bool Packet::cryptFramePayload(const void* key)
 	}
 
 	const unsigned char* const sharedKey = reinterpret_cast<const unsigned char*>(key);
-	static const uint8_t salsaIv[8] = { 'Z', 'T', 'F', 'R', 'A', 'M', 'E', 1 };
+	static const uint8_t chachaNonce[12] = { 'Z', 'T', 'C', 'H', 'A', 'C', 'H', 'A', 0, 0, 0, 1 };
 	uint8_t* const framePayload = reinterpret_cast<uint8_t*>(unsafeData()) + payloadStart;
 	const unsigned int framePayloadLen = size() - payloadStart;
-	Salsa20 s20(sharedKey, salsaIv);
-	s20.crypt12(framePayload, framePayload, framePayloadLen);
+	ChaCha20 chacha(sharedKey, chachaNonce);
+	chacha.crypt(framePayload, framePayload, framePayloadLen);
 	return true;
 }
 }	// namespace ZeroTier
